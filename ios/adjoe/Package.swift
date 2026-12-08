@@ -13,8 +13,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "PlaytimeMonetize",
-            url: "https://releases.adjoe.io/files/playtime/ios/monetize/5.1.5/PlaytimeSDK.zip",
-            checksum: "8d32a08be9f5ffd3571626da2b6cf01db800eb4383296d4c27a842662ff4a8c9"
+            url: "https://releases.adjoe.io/files/playtime/ios/monetize/5.1.6/PlaytimeSDK.zip",
+            checksum: "3c3bab87e99ade4d939fe501b2243a6ddc91c1eaa6adf77073fb56884e0dd044"
         ),
         .target(
             name: "adjoe",
