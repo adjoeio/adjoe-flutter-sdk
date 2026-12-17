@@ -1034,9 +1034,13 @@ struct PlaytimeCampaign: Codable, Hashable {
   /// Flag indicating whether CPA is enabled.
   var isCpa: Bool
   /// CPA of the campaign.
+  ///
+  /// Deprecated: Always 0. Use isCpa to check whether the campaign is a CPA campaign.
   var cpa: Double
   /// The campaign token.
   var token: String
+  /// Whether this campaign is for a game the user played before and can reinstall (a reinstall offer). Applies to both new offers and installed campaigns. It does not mean the reinstall has been attributed yet. null means it is not a reinstall offer.
+  var isReattributed: Bool? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -1065,6 +1069,7 @@ struct PlaytimeCampaign: Codable, Hashable {
     let isCpa = pigeonVar_list[21] as! Bool
     let cpa = pigeonVar_list[22] as! Double
     let token = pigeonVar_list[23] as! String
+    let isReattributed: Bool? = nilOrValue(pigeonVar_list[24])
 
     return PlaytimeCampaign(
       appName: appName,
@@ -1090,7 +1095,8 @@ struct PlaytimeCampaign: Codable, Hashable {
       status: status,
       isCpa: isCpa,
       cpa: cpa,
-      token: token
+      token: token,
+      isReattributed: isReattributed
     )
   }
   func toList() -> [Any?] {
@@ -1119,13 +1125,14 @@ struct PlaytimeCampaign: Codable, Hashable {
       isCpa,
       cpa,
       token,
+      isReattributed,
     ]
   }
   static func == (lhs: PlaytimeCampaign, rhs: PlaytimeCampaign) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return deepEqualsPlaytime(lhs.appName, rhs.appName) && deepEqualsPlaytime(lhs.appDescription, rhs.appDescription) && deepEqualsPlaytime(lhs.appID, rhs.appID) && deepEqualsPlaytime(lhs.appBundleID, rhs.appBundleID) && deepEqualsPlaytime(lhs.installedAt, rhs.installedAt) && deepEqualsPlaytime(lhs.uninstalledAt, rhs.uninstalledAt) && deepEqualsPlaytime(lhs.rewardingExpiresAfter, rhs.rewardingExpiresAfter) && deepEqualsPlaytime(lhs.rewardingExpiresAt, rhs.rewardingExpiresAt) && deepEqualsPlaytime(lhs.campaignExpiresAt, rhs.campaignExpiresAt) && deepEqualsPlaytime(lhs.eventConfig, rhs.eventConfig) && deepEqualsPlaytime(lhs.appCategory, rhs.appCategory) && deepEqualsPlaytime(lhs.campaignType, rhs.campaignType) && deepEqualsPlaytime(lhs.featuredPosition, rhs.featuredPosition) && deepEqualsPlaytime(lhs.score, rhs.score) && deepEqualsPlaytime(lhs.image, rhs.image) && deepEqualsPlaytime(lhs.video, rhs.video) && deepEqualsPlaytime(lhs.iconImage, rhs.iconImage) && deepEqualsPlaytime(lhs.promotion, rhs.promotion) && deepEqualsPlaytime(lhs.isCompleted, rhs.isCompleted) && deepEqualsPlaytime(lhs.campaignUUID, rhs.campaignUUID) && deepEqualsPlaytime(lhs.status, rhs.status) && deepEqualsPlaytime(lhs.isCpa, rhs.isCpa) && deepEqualsPlaytime(lhs.cpa, rhs.cpa) && deepEqualsPlaytime(lhs.token, rhs.token)
+    return deepEqualsPlaytime(lhs.appName, rhs.appName) && deepEqualsPlaytime(lhs.appDescription, rhs.appDescription) && deepEqualsPlaytime(lhs.appID, rhs.appID) && deepEqualsPlaytime(lhs.appBundleID, rhs.appBundleID) && deepEqualsPlaytime(lhs.installedAt, rhs.installedAt) && deepEqualsPlaytime(lhs.uninstalledAt, rhs.uninstalledAt) && deepEqualsPlaytime(lhs.rewardingExpiresAfter, rhs.rewardingExpiresAfter) && deepEqualsPlaytime(lhs.rewardingExpiresAt, rhs.rewardingExpiresAt) && deepEqualsPlaytime(lhs.campaignExpiresAt, rhs.campaignExpiresAt) && deepEqualsPlaytime(lhs.eventConfig, rhs.eventConfig) && deepEqualsPlaytime(lhs.appCategory, rhs.appCategory) && deepEqualsPlaytime(lhs.campaignType, rhs.campaignType) && deepEqualsPlaytime(lhs.featuredPosition, rhs.featuredPosition) && deepEqualsPlaytime(lhs.score, rhs.score) && deepEqualsPlaytime(lhs.image, rhs.image) && deepEqualsPlaytime(lhs.video, rhs.video) && deepEqualsPlaytime(lhs.iconImage, rhs.iconImage) && deepEqualsPlaytime(lhs.promotion, rhs.promotion) && deepEqualsPlaytime(lhs.isCompleted, rhs.isCompleted) && deepEqualsPlaytime(lhs.campaignUUID, rhs.campaignUUID) && deepEqualsPlaytime(lhs.status, rhs.status) && deepEqualsPlaytime(lhs.isCpa, rhs.isCpa) && deepEqualsPlaytime(lhs.cpa, rhs.cpa) && deepEqualsPlaytime(lhs.token, rhs.token) && deepEqualsPlaytime(lhs.isReattributed, rhs.isReattributed)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -1154,6 +1161,7 @@ struct PlaytimeCampaign: Codable, Hashable {
     deepHashPlaytime(value: isCpa, hasher: &hasher)
     deepHashPlaytime(value: cpa, hasher: &hasher)
     deepHashPlaytime(value: token, hasher: &hasher)
+    deepHashPlaytime(value: isReattributed, hasher: &hasher)
   }
 }
 
@@ -1405,7 +1413,8 @@ struct PlaytimeRewardAction: Codable, Hashable {
   var completedRewards: Int64? = nil
   /// Time window (in minutes) during which the Booster reward is applicable.
   var timedCoinsDuration: Int64? = nil
-  /// Amount of coins rewarded during the booster period.
+  /// Amount of coins rewarded during the booster period. For a burning action, the amount
+  /// the current step of the schedule pays.
   var timedCoins: Int64? = nil
   /// The amount of coins or rewards the user would receive if there was no promotion.
   var originalCoins: Int64? = nil
@@ -1415,6 +1424,16 @@ struct PlaytimeRewardAction: Codable, Hashable {
   var isRewardedForPromotion: Bool? = nil
   /// Timestamp (ISO 8601) indicating when the booster reward expires.
   var boosterExpiresAt: String? = nil
+  /// The reason an action was completed without awarding coins, if provided. For example, the action may have been completed before the user reinstalled the game.
+  var noCoinsReason: String? = nil
+  /// Flag indicating that the timed coins of this action drop over time from install. Only
+  /// set for sequential actions; always false for bonus actions.
+  var isBurningRewardEvent: Bool
+  /// Drop schedule of a burning timed action, or null otherwise. Can be null even when
+  /// isBurningRewardEvent is true (for example, for a non-timed action). Use it with the
+  /// campaign installedAt to show the upcoming drops; timedCoins already holds the current
+  /// amount.
+  var burningRewardConfig: PlaytimeBurningRewardConfig? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -1434,6 +1453,9 @@ struct PlaytimeRewardAction: Codable, Hashable {
     let isTimed: Bool? = nilOrValue(pigeonVar_list[12])
     let isRewardedForPromotion: Bool? = nilOrValue(pigeonVar_list[13])
     let boosterExpiresAt: String? = nilOrValue(pigeonVar_list[14])
+    let noCoinsReason: String? = nilOrValue(pigeonVar_list[15])
+    let isBurningRewardEvent = pigeonVar_list[16] as! Bool
+    let burningRewardConfig: PlaytimeBurningRewardConfig? = nilOrValue(pigeonVar_list[17])
 
     return PlaytimeRewardAction(
       name: name,
@@ -1450,7 +1472,10 @@ struct PlaytimeRewardAction: Codable, Hashable {
       originalCoins: originalCoins,
       isTimed: isTimed,
       isRewardedForPromotion: isRewardedForPromotion,
-      boosterExpiresAt: boosterExpiresAt
+      boosterExpiresAt: boosterExpiresAt,
+      noCoinsReason: noCoinsReason,
+      isBurningRewardEvent: isBurningRewardEvent,
+      burningRewardConfig: burningRewardConfig
     )
   }
   func toList() -> [Any?] {
@@ -1470,13 +1495,16 @@ struct PlaytimeRewardAction: Codable, Hashable {
       isTimed,
       isRewardedForPromotion,
       boosterExpiresAt,
+      noCoinsReason,
+      isBurningRewardEvent,
+      burningRewardConfig,
     ]
   }
   static func == (lhs: PlaytimeRewardAction, rhs: PlaytimeRewardAction) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return deepEqualsPlaytime(lhs.name, rhs.name) && deepEqualsPlaytime(lhs.taskDescription, rhs.taskDescription) && deepEqualsPlaytime(lhs.level, rhs.level) && deepEqualsPlaytime(lhs.taskType, rhs.taskType) && deepEqualsPlaytime(lhs.playDuration, rhs.playDuration) && deepEqualsPlaytime(lhs.amount, rhs.amount) && deepEqualsPlaytime(lhs.rewardedAt, rhs.rewardedAt) && deepEqualsPlaytime(lhs.rewardsCount, rhs.rewardsCount) && deepEqualsPlaytime(lhs.completedRewards, rhs.completedRewards) && deepEqualsPlaytime(lhs.timedCoinsDuration, rhs.timedCoinsDuration) && deepEqualsPlaytime(lhs.timedCoins, rhs.timedCoins) && deepEqualsPlaytime(lhs.originalCoins, rhs.originalCoins) && deepEqualsPlaytime(lhs.isTimed, rhs.isTimed) && deepEqualsPlaytime(lhs.isRewardedForPromotion, rhs.isRewardedForPromotion) && deepEqualsPlaytime(lhs.boosterExpiresAt, rhs.boosterExpiresAt)
+    return deepEqualsPlaytime(lhs.name, rhs.name) && deepEqualsPlaytime(lhs.taskDescription, rhs.taskDescription) && deepEqualsPlaytime(lhs.level, rhs.level) && deepEqualsPlaytime(lhs.taskType, rhs.taskType) && deepEqualsPlaytime(lhs.playDuration, rhs.playDuration) && deepEqualsPlaytime(lhs.amount, rhs.amount) && deepEqualsPlaytime(lhs.rewardedAt, rhs.rewardedAt) && deepEqualsPlaytime(lhs.rewardsCount, rhs.rewardsCount) && deepEqualsPlaytime(lhs.completedRewards, rhs.completedRewards) && deepEqualsPlaytime(lhs.timedCoinsDuration, rhs.timedCoinsDuration) && deepEqualsPlaytime(lhs.timedCoins, rhs.timedCoins) && deepEqualsPlaytime(lhs.originalCoins, rhs.originalCoins) && deepEqualsPlaytime(lhs.isTimed, rhs.isTimed) && deepEqualsPlaytime(lhs.isRewardedForPromotion, rhs.isRewardedForPromotion) && deepEqualsPlaytime(lhs.boosterExpiresAt, rhs.boosterExpiresAt) && deepEqualsPlaytime(lhs.noCoinsReason, rhs.noCoinsReason) && deepEqualsPlaytime(lhs.isBurningRewardEvent, rhs.isBurningRewardEvent) && deepEqualsPlaytime(lhs.burningRewardConfig, rhs.burningRewardConfig)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -1496,6 +1524,98 @@ struct PlaytimeRewardAction: Codable, Hashable {
     deepHashPlaytime(value: isTimed, hasher: &hasher)
     deepHashPlaytime(value: isRewardedForPromotion, hasher: &hasher)
     deepHashPlaytime(value: boosterExpiresAt, hasher: &hasher)
+    deepHashPlaytime(value: noCoinsReason, hasher: &hasher)
+    deepHashPlaytime(value: isBurningRewardEvent, hasher: &hasher)
+    deepHashPlaytime(value: burningRewardConfig, hasher: &hasher)
+  }
+}
+
+/// Drop schedule of a burning action: its timed coins drop by a fixed percentage at a fixed
+/// interval from install. The last step is what the action pays once the window ends.
+/// @basicnodoc
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct PlaytimeBurningRewardConfig: Codable, Hashable {
+  /// Time between two drops, in seconds.
+  var dropIntervalSeconds: Int64
+  /// Percentage of the remaining coins removed at each drop.
+  var dropPercent: Int64
+  /// All steps from install, in order.
+  var schedule: [PlaytimeBurningRewardStep?]
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> PlaytimeBurningRewardConfig? {
+    let dropIntervalSeconds = pigeonVar_list[0] as! Int64
+    let dropPercent = pigeonVar_list[1] as! Int64
+    let schedule = pigeonVar_list[2] as! [PlaytimeBurningRewardStep?]
+
+    return PlaytimeBurningRewardConfig(
+      dropIntervalSeconds: dropIntervalSeconds,
+      dropPercent: dropPercent,
+      schedule: schedule
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      dropIntervalSeconds,
+      dropPercent,
+      schedule,
+    ]
+  }
+  static func == (lhs: PlaytimeBurningRewardConfig, rhs: PlaytimeBurningRewardConfig) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return deepEqualsPlaytime(lhs.dropIntervalSeconds, rhs.dropIntervalSeconds) && deepEqualsPlaytime(lhs.dropPercent, rhs.dropPercent) && deepEqualsPlaytime(lhs.schedule, rhs.schedule)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("PlaytimeBurningRewardConfig")
+    deepHashPlaytime(value: dropIntervalSeconds, hasher: &hasher)
+    deepHashPlaytime(value: dropPercent, hasher: &hasher)
+    deepHashPlaytime(value: schedule, hasher: &hasher)
+  }
+}
+
+/// One step of a burning reward schedule.
+/// @basicnodoc
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct PlaytimeBurningRewardStep: Codable, Hashable {
+  /// Start of the step, in seconds after install.
+  var startSeconds: Int64
+  /// Amount of coins the action pays during this step.
+  var coins: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> PlaytimeBurningRewardStep? {
+    let startSeconds = pigeonVar_list[0] as! Int64
+    let coins = pigeonVar_list[1] as! Int64
+
+    return PlaytimeBurningRewardStep(
+      startSeconds: startSeconds,
+      coins: coins
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      startSeconds,
+      coins,
+    ]
+  }
+  static func == (lhs: PlaytimeBurningRewardStep, rhs: PlaytimeBurningRewardStep) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return deepEqualsPlaytime(lhs.startSeconds, rhs.startSeconds) && deepEqualsPlaytime(lhs.coins, rhs.coins)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("PlaytimeBurningRewardStep")
+    deepHashPlaytime(value: startSeconds, hasher: &hasher)
+    deepHashPlaytime(value: coins, hasher: &hasher)
   }
 }
 
@@ -1898,16 +2018,20 @@ private class PlaytimePigeonCodecReader: FlutterStandardReader {
     case 154:
       return PlaytimeRewardAction.fromList(self.readValue() as! [Any?])
     case 155:
-      return PlaytimeRewardActionMultiplier.fromList(self.readValue() as! [Any?])
+      return PlaytimeBurningRewardConfig.fromList(self.readValue() as! [Any?])
     case 156:
-      return PlaytimeCashbackConfig.fromList(self.readValue() as! [Any?])
+      return PlaytimeBurningRewardStep.fromList(self.readValue() as! [Any?])
     case 157:
-      return PlaytimeCashbackReward.fromList(self.readValue() as! [Any?])
+      return PlaytimeRewardActionMultiplier.fromList(self.readValue() as! [Any?])
     case 158:
-      return PlaytimeCashbackRewardEvent.fromList(self.readValue() as! [Any?])
+      return PlaytimeCashbackConfig.fromList(self.readValue() as! [Any?])
     case 159:
-      return ShelfOptionsMessage.fromList(self.readValue() as! [Any?])
+      return PlaytimeCashbackReward.fromList(self.readValue() as! [Any?])
     case 160:
+      return PlaytimeCashbackRewardEvent.fromList(self.readValue() as! [Any?])
+    case 161:
+      return ShelfOptionsMessage.fromList(self.readValue() as! [Any?])
+    case 162:
       return ShelfStatusMessage.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -1995,23 +2119,29 @@ private class PlaytimePigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? PlaytimeRewardAction {
       super.writeByte(154)
       super.writeValue(value.toList())
-    } else if let value = value as? PlaytimeRewardActionMultiplier {
+    } else if let value = value as? PlaytimeBurningRewardConfig {
       super.writeByte(155)
       super.writeValue(value.toList())
-    } else if let value = value as? PlaytimeCashbackConfig {
+    } else if let value = value as? PlaytimeBurningRewardStep {
       super.writeByte(156)
       super.writeValue(value.toList())
-    } else if let value = value as? PlaytimeCashbackReward {
+    } else if let value = value as? PlaytimeRewardActionMultiplier {
       super.writeByte(157)
       super.writeValue(value.toList())
-    } else if let value = value as? PlaytimeCashbackRewardEvent {
+    } else if let value = value as? PlaytimeCashbackConfig {
       super.writeByte(158)
       super.writeValue(value.toList())
-    } else if let value = value as? ShelfOptionsMessage {
+    } else if let value = value as? PlaytimeCashbackReward {
       super.writeByte(159)
       super.writeValue(value.toList())
-    } else if let value = value as? ShelfStatusMessage {
+    } else if let value = value as? PlaytimeCashbackRewardEvent {
       super.writeByte(160)
+      super.writeValue(value.toList())
+    } else if let value = value as? ShelfOptionsMessage {
+      super.writeByte(161)
+      super.writeValue(value.toList())
+    } else if let value = value as? ShelfStatusMessage {
+      super.writeByte(162)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -2041,9 +2171,17 @@ var playtimePigeonMethodCodec = FlutterStandardMethodCodec(readerWriter: Playtim
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
 protocol Playtime {
   /// Initialize the Playtime SDK with the given options.
+  ///
+  /// [options] The options used to initialize the SDK.
   /// Supported on both Android and iOS.
   func initPlaytime(options: InitOptions, completion: @escaping (Result<Void, Error>) -> Void)
   /// Shows the Playtime catalog.
+  ///
+  /// Important: This method may be called before [initPlaytime]. It displays a loading screen while
+  /// waiting for initialization and [executeImpressionEvent]. Call both methods within 15 seconds;
+  /// otherwise, the SDK displays an error to the user.
+  ///
+  /// [catalogOptions] Options for the catalog request.
   /// Supported on both Android and iOS.
   func showCatalog(catalogOptions: CatalogOptions?, completion: @escaping (Result<Void, Error>) -> Void)
   /// Get the status of the SDK.
@@ -2062,6 +2200,8 @@ protocol Playtime {
   /// Supported on both Android and iOS.
   func removeEventListener(completion: @escaping (Result<Void, Error>) -> Void)
   /// Records that a catalog entry point became visible. This mandatory event is used for analytics to understand conversion rates from catalog visibility to catalog opens. Pass the placement for the entry point that is visible; use different placements when the app has multiple catalog entry points.
+  ///
+  /// [catalogPlacement] The placement for the visible catalog entry point. Use a different placement for each catalog entry point in the app.
   /// Supported on both Android and iOS.
   func executeImpressionEvent(catalogPlacement: CatalogPlacement, completion: @escaping (Result<Void, Error>) -> Void)
 }
@@ -2073,6 +2213,8 @@ class PlaytimeSetup {
   static func setUp(binaryMessenger: FlutterBinaryMessenger, api: Playtime?, messageChannelSuffix: String = "") {
     let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
     /// Initialize the Playtime SDK with the given options.
+    ///
+    /// [options] The options used to initialize the SDK.
     /// Supported on both Android and iOS.
     let initPlaytimeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.adjoe.Playtime.initPlaytime\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
@@ -2092,6 +2234,12 @@ class PlaytimeSetup {
       initPlaytimeChannel.setMessageHandler(nil)
     }
     /// Shows the Playtime catalog.
+    ///
+    /// Important: This method may be called before [initPlaytime]. It displays a loading screen while
+    /// waiting for initialization and [executeImpressionEvent]. Call both methods within 15 seconds;
+    /// otherwise, the SDK displays an error to the user.
+    ///
+    /// [catalogOptions] Options for the catalog request.
     /// Supported on both Android and iOS.
     let showCatalogChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.adjoe.Playtime.showCatalog\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
@@ -2182,6 +2330,8 @@ class PlaytimeSetup {
       removeEventListenerChannel.setMessageHandler(nil)
     }
     /// Records that a catalog entry point became visible. This mandatory event is used for analytics to understand conversion rates from catalog visibility to catalog opens. Pass the placement for the entry point that is visible; use different placements when the app has multiple catalog entry points.
+    ///
+    /// [catalogPlacement] The placement for the visible catalog entry point. Use a different placement for each catalog entry point in the app.
     /// Supported on both Android and iOS.
     let executeImpressionEventChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.adjoe.Playtime.executeImpressionEvent\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {

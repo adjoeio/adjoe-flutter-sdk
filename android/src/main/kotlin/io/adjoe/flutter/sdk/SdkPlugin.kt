@@ -52,7 +52,7 @@ class SdkPlugin :
         channel = MethodChannel(flutterPluginBinding.binaryMessenger, "adjoe")
         channel.setMethodCallHandler(this)
         shelfBridge = ShelfBridge(flutterPluginBinding.binaryMessenger)
-        playtimeImpl = PlaytimeImpl { shelfBridge.reset() }
+        playtimeImpl = PlaytimeImpl(flutterPluginBinding.applicationContext) { shelfBridge.reset() }
         playtimeStudioImpl = PlaytimeStudioImpl()
         Playtime.setUp(flutterPluginBinding.binaryMessenger, playtimeImpl)
         PlaytimeStudio.setUp(flutterPluginBinding.binaryMessenger, playtimeStudioImpl)

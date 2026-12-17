@@ -1150,10 +1150,16 @@ data class PlaytimeCampaign (
   val status: PlaytimeCampaignStatus,
   /** Flag indicating whether CPA is enabled. */
   val isCpa: Boolean,
-  /** CPA of the campaign. */
+  /**
+   * CPA of the campaign.
+   *
+   * Deprecated: Always 0. Use isCpa to check whether the campaign is a CPA campaign.
+   */
   val cpa: Double,
   /** The campaign token. */
-  val token: String
+  val token: String,
+  /** Whether this campaign is for a game the user played before and can reinstall (a reinstall offer). Applies to both new offers and installed campaigns. It does not mean the reinstall has been attributed yet. null means it is not a reinstall offer. */
+  val isReattributed: Boolean? = null
 )
  {
   companion object {
@@ -1182,7 +1188,8 @@ data class PlaytimeCampaign (
       val isCpa = pigeonVar_list[21] as Boolean
       val cpa = pigeonVar_list[22] as Double
       val token = pigeonVar_list[23] as String
-      return PlaytimeCampaign(appName, appDescription, appID, appBundleID, installedAt, uninstalledAt, rewardingExpiresAfter, rewardingExpiresAt, campaignExpiresAt, eventConfig, appCategory, campaignType, featuredPosition, score, image, video, iconImage, promotion, isCompleted, campaignUUID, status, isCpa, cpa, token)
+      val isReattributed = pigeonVar_list[24] as Boolean?
+      return PlaytimeCampaign(appName, appDescription, appID, appBundleID, installedAt, uninstalledAt, rewardingExpiresAfter, rewardingExpiresAt, campaignExpiresAt, eventConfig, appCategory, campaignType, featuredPosition, score, image, video, iconImage, promotion, isCompleted, campaignUUID, status, isCpa, cpa, token, isReattributed)
     }
   }
   fun toList(): List<Any?> {
@@ -1211,6 +1218,7 @@ data class PlaytimeCampaign (
       isCpa,
       cpa,
       token,
+      isReattributed,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -1221,7 +1229,7 @@ data class PlaytimeCampaign (
       return true
     }
     val other = other as PlaytimeCampaign
-    return PlaytimePigeonUtils.deepEquals(this.appName, other.appName) && PlaytimePigeonUtils.deepEquals(this.appDescription, other.appDescription) && PlaytimePigeonUtils.deepEquals(this.appID, other.appID) && PlaytimePigeonUtils.deepEquals(this.appBundleID, other.appBundleID) && PlaytimePigeonUtils.deepEquals(this.installedAt, other.installedAt) && PlaytimePigeonUtils.deepEquals(this.uninstalledAt, other.uninstalledAt) && PlaytimePigeonUtils.deepEquals(this.rewardingExpiresAfter, other.rewardingExpiresAfter) && PlaytimePigeonUtils.deepEquals(this.rewardingExpiresAt, other.rewardingExpiresAt) && PlaytimePigeonUtils.deepEquals(this.campaignExpiresAt, other.campaignExpiresAt) && PlaytimePigeonUtils.deepEquals(this.eventConfig, other.eventConfig) && PlaytimePigeonUtils.deepEquals(this.appCategory, other.appCategory) && PlaytimePigeonUtils.deepEquals(this.campaignType, other.campaignType) && PlaytimePigeonUtils.deepEquals(this.featuredPosition, other.featuredPosition) && PlaytimePigeonUtils.deepEquals(this.score, other.score) && PlaytimePigeonUtils.deepEquals(this.image, other.image) && PlaytimePigeonUtils.deepEquals(this.video, other.video) && PlaytimePigeonUtils.deepEquals(this.iconImage, other.iconImage) && PlaytimePigeonUtils.deepEquals(this.promotion, other.promotion) && PlaytimePigeonUtils.deepEquals(this.isCompleted, other.isCompleted) && PlaytimePigeonUtils.deepEquals(this.campaignUUID, other.campaignUUID) && PlaytimePigeonUtils.deepEquals(this.status, other.status) && PlaytimePigeonUtils.deepEquals(this.isCpa, other.isCpa) && PlaytimePigeonUtils.deepEquals(this.cpa, other.cpa) && PlaytimePigeonUtils.deepEquals(this.token, other.token)
+    return PlaytimePigeonUtils.deepEquals(this.appName, other.appName) && PlaytimePigeonUtils.deepEquals(this.appDescription, other.appDescription) && PlaytimePigeonUtils.deepEquals(this.appID, other.appID) && PlaytimePigeonUtils.deepEquals(this.appBundleID, other.appBundleID) && PlaytimePigeonUtils.deepEquals(this.installedAt, other.installedAt) && PlaytimePigeonUtils.deepEquals(this.uninstalledAt, other.uninstalledAt) && PlaytimePigeonUtils.deepEquals(this.rewardingExpiresAfter, other.rewardingExpiresAfter) && PlaytimePigeonUtils.deepEquals(this.rewardingExpiresAt, other.rewardingExpiresAt) && PlaytimePigeonUtils.deepEquals(this.campaignExpiresAt, other.campaignExpiresAt) && PlaytimePigeonUtils.deepEquals(this.eventConfig, other.eventConfig) && PlaytimePigeonUtils.deepEquals(this.appCategory, other.appCategory) && PlaytimePigeonUtils.deepEquals(this.campaignType, other.campaignType) && PlaytimePigeonUtils.deepEquals(this.featuredPosition, other.featuredPosition) && PlaytimePigeonUtils.deepEquals(this.score, other.score) && PlaytimePigeonUtils.deepEquals(this.image, other.image) && PlaytimePigeonUtils.deepEquals(this.video, other.video) && PlaytimePigeonUtils.deepEquals(this.iconImage, other.iconImage) && PlaytimePigeonUtils.deepEquals(this.promotion, other.promotion) && PlaytimePigeonUtils.deepEquals(this.isCompleted, other.isCompleted) && PlaytimePigeonUtils.deepEquals(this.campaignUUID, other.campaignUUID) && PlaytimePigeonUtils.deepEquals(this.status, other.status) && PlaytimePigeonUtils.deepEquals(this.isCpa, other.isCpa) && PlaytimePigeonUtils.deepEquals(this.cpa, other.cpa) && PlaytimePigeonUtils.deepEquals(this.token, other.token) && PlaytimePigeonUtils.deepEquals(this.isReattributed, other.isReattributed)
   }
 
   override fun hashCode(): Int {
@@ -1250,6 +1258,7 @@ data class PlaytimeCampaign (
     result = 31 * result + PlaytimePigeonUtils.deepHash(this.isCpa)
     result = 31 * result + PlaytimePigeonUtils.deepHash(this.cpa)
     result = 31 * result + PlaytimePigeonUtils.deepHash(this.token)
+    result = 31 * result + PlaytimePigeonUtils.deepHash(this.isReattributed)
     return result
   }
 }
@@ -1506,7 +1515,10 @@ data class PlaytimeRewardAction (
   val completedRewards: Long? = null,
   /** Time window (in minutes) during which the Booster reward is applicable. */
   val timedCoinsDuration: Long? = null,
-  /** Amount of coins rewarded during the booster period. */
+  /**
+   * Amount of coins rewarded during the booster period. For a burning action, the amount
+   * the current step of the schedule pays.
+   */
   val timedCoins: Long? = null,
   /** The amount of coins or rewards the user would receive if there was no promotion. */
   val originalCoins: Long? = null,
@@ -1515,7 +1527,21 @@ data class PlaytimeRewardAction (
   /** Flag indicating whether the event has been rewarded with promotion. */
   val isRewardedForPromotion: Boolean? = null,
   /** Timestamp (ISO 8601) indicating when the booster reward expires. */
-  val boosterExpiresAt: String? = null
+  val boosterExpiresAt: String? = null,
+  /** The reason an action was completed without awarding coins, if provided. For example, the action may have been completed before the user reinstalled the game. */
+  val noCoinsReason: String? = null,
+  /**
+   * Flag indicating that the timed coins of this action drop over time from install. Only
+   * set for sequential actions; always false for bonus actions.
+   */
+  val isBurningRewardEvent: Boolean,
+  /**
+   * Drop schedule of a burning timed action, or null otherwise. Can be null even when
+   * isBurningRewardEvent is true (for example, for a non-timed action). Use it with the
+   * campaign installedAt to show the upcoming drops; timedCoins already holds the current
+   * amount.
+   */
+  val burningRewardConfig: PlaytimeBurningRewardConfig? = null
 )
  {
   companion object {
@@ -1535,7 +1561,10 @@ data class PlaytimeRewardAction (
       val isTimed = pigeonVar_list[12] as Boolean?
       val isRewardedForPromotion = pigeonVar_list[13] as Boolean?
       val boosterExpiresAt = pigeonVar_list[14] as String?
-      return PlaytimeRewardAction(name, taskDescription, level, taskType, playDuration, amount, rewardedAt, rewardsCount, completedRewards, timedCoinsDuration, timedCoins, originalCoins, isTimed, isRewardedForPromotion, boosterExpiresAt)
+      val noCoinsReason = pigeonVar_list[15] as String?
+      val isBurningRewardEvent = pigeonVar_list[16] as Boolean
+      val burningRewardConfig = pigeonVar_list[17] as PlaytimeBurningRewardConfig?
+      return PlaytimeRewardAction(name, taskDescription, level, taskType, playDuration, amount, rewardedAt, rewardsCount, completedRewards, timedCoinsDuration, timedCoins, originalCoins, isTimed, isRewardedForPromotion, boosterExpiresAt, noCoinsReason, isBurningRewardEvent, burningRewardConfig)
     }
   }
   fun toList(): List<Any?> {
@@ -1555,6 +1584,9 @@ data class PlaytimeRewardAction (
       isTimed,
       isRewardedForPromotion,
       boosterExpiresAt,
+      noCoinsReason,
+      isBurningRewardEvent,
+      burningRewardConfig,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -1565,7 +1597,7 @@ data class PlaytimeRewardAction (
       return true
     }
     val other = other as PlaytimeRewardAction
-    return PlaytimePigeonUtils.deepEquals(this.name, other.name) && PlaytimePigeonUtils.deepEquals(this.taskDescription, other.taskDescription) && PlaytimePigeonUtils.deepEquals(this.level, other.level) && PlaytimePigeonUtils.deepEquals(this.taskType, other.taskType) && PlaytimePigeonUtils.deepEquals(this.playDuration, other.playDuration) && PlaytimePigeonUtils.deepEquals(this.amount, other.amount) && PlaytimePigeonUtils.deepEquals(this.rewardedAt, other.rewardedAt) && PlaytimePigeonUtils.deepEquals(this.rewardsCount, other.rewardsCount) && PlaytimePigeonUtils.deepEquals(this.completedRewards, other.completedRewards) && PlaytimePigeonUtils.deepEquals(this.timedCoinsDuration, other.timedCoinsDuration) && PlaytimePigeonUtils.deepEquals(this.timedCoins, other.timedCoins) && PlaytimePigeonUtils.deepEquals(this.originalCoins, other.originalCoins) && PlaytimePigeonUtils.deepEquals(this.isTimed, other.isTimed) && PlaytimePigeonUtils.deepEquals(this.isRewardedForPromotion, other.isRewardedForPromotion) && PlaytimePigeonUtils.deepEquals(this.boosterExpiresAt, other.boosterExpiresAt)
+    return PlaytimePigeonUtils.deepEquals(this.name, other.name) && PlaytimePigeonUtils.deepEquals(this.taskDescription, other.taskDescription) && PlaytimePigeonUtils.deepEquals(this.level, other.level) && PlaytimePigeonUtils.deepEquals(this.taskType, other.taskType) && PlaytimePigeonUtils.deepEquals(this.playDuration, other.playDuration) && PlaytimePigeonUtils.deepEquals(this.amount, other.amount) && PlaytimePigeonUtils.deepEquals(this.rewardedAt, other.rewardedAt) && PlaytimePigeonUtils.deepEquals(this.rewardsCount, other.rewardsCount) && PlaytimePigeonUtils.deepEquals(this.completedRewards, other.completedRewards) && PlaytimePigeonUtils.deepEquals(this.timedCoinsDuration, other.timedCoinsDuration) && PlaytimePigeonUtils.deepEquals(this.timedCoins, other.timedCoins) && PlaytimePigeonUtils.deepEquals(this.originalCoins, other.originalCoins) && PlaytimePigeonUtils.deepEquals(this.isTimed, other.isTimed) && PlaytimePigeonUtils.deepEquals(this.isRewardedForPromotion, other.isRewardedForPromotion) && PlaytimePigeonUtils.deepEquals(this.boosterExpiresAt, other.boosterExpiresAt) && PlaytimePigeonUtils.deepEquals(this.noCoinsReason, other.noCoinsReason) && PlaytimePigeonUtils.deepEquals(this.isBurningRewardEvent, other.isBurningRewardEvent) && PlaytimePigeonUtils.deepEquals(this.burningRewardConfig, other.burningRewardConfig)
   }
 
   override fun hashCode(): Int {
@@ -1585,6 +1617,105 @@ data class PlaytimeRewardAction (
     result = 31 * result + PlaytimePigeonUtils.deepHash(this.isTimed)
     result = 31 * result + PlaytimePigeonUtils.deepHash(this.isRewardedForPromotion)
     result = 31 * result + PlaytimePigeonUtils.deepHash(this.boosterExpiresAt)
+    result = 31 * result + PlaytimePigeonUtils.deepHash(this.noCoinsReason)
+    result = 31 * result + PlaytimePigeonUtils.deepHash(this.isBurningRewardEvent)
+    result = 31 * result + PlaytimePigeonUtils.deepHash(this.burningRewardConfig)
+    return result
+  }
+}
+
+/**
+ * Drop schedule of a burning action: its timed coins drop by a fixed percentage at a fixed
+ * interval from install. The last step is what the action pays once the window ends.
+ * @basicnodoc
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class PlaytimeBurningRewardConfig (
+  /** Time between two drops, in seconds. */
+  val dropIntervalSeconds: Long,
+  /** Percentage of the remaining coins removed at each drop. */
+  val dropPercent: Long,
+  /** All steps from install, in order. */
+  val schedule: List<PlaytimeBurningRewardStep?>
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PlaytimeBurningRewardConfig {
+      val dropIntervalSeconds = pigeonVar_list[0] as Long
+      val dropPercent = pigeonVar_list[1] as Long
+      val schedule = pigeonVar_list[2] as List<PlaytimeBurningRewardStep?>
+      return PlaytimeBurningRewardConfig(dropIntervalSeconds, dropPercent, schedule)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      dropIntervalSeconds,
+      dropPercent,
+      schedule,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PlaytimeBurningRewardConfig
+    return PlaytimePigeonUtils.deepEquals(this.dropIntervalSeconds, other.dropIntervalSeconds) && PlaytimePigeonUtils.deepEquals(this.dropPercent, other.dropPercent) && PlaytimePigeonUtils.deepEquals(this.schedule, other.schedule)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlaytimePigeonUtils.deepHash(this.dropIntervalSeconds)
+    result = 31 * result + PlaytimePigeonUtils.deepHash(this.dropPercent)
+    result = 31 * result + PlaytimePigeonUtils.deepHash(this.schedule)
+    return result
+  }
+}
+
+/**
+ * One step of a burning reward schedule.
+ * @basicnodoc
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class PlaytimeBurningRewardStep (
+  /** Start of the step, in seconds after install. */
+  val startSeconds: Long,
+  /** Amount of coins the action pays during this step. */
+  val coins: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PlaytimeBurningRewardStep {
+      val startSeconds = pigeonVar_list[0] as Long
+      val coins = pigeonVar_list[1] as Long
+      return PlaytimeBurningRewardStep(startSeconds, coins)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      startSeconds,
+      coins,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PlaytimeBurningRewardStep
+    return PlaytimePigeonUtils.deepEquals(this.startSeconds, other.startSeconds) && PlaytimePigeonUtils.deepEquals(this.coins, other.coins)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlaytimePigeonUtils.deepHash(this.startSeconds)
+    result = 31 * result + PlaytimePigeonUtils.deepHash(this.coins)
     return result
   }
 }
@@ -2052,30 +2183,40 @@ private open class PlaytimePigeonCodec : StandardMessageCodec() {
       }
       155.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          PlaytimeRewardActionMultiplier.fromList(it)
+          PlaytimeBurningRewardConfig.fromList(it)
         }
       }
       156.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          PlaytimeCashbackConfig.fromList(it)
+          PlaytimeBurningRewardStep.fromList(it)
         }
       }
       157.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          PlaytimeCashbackReward.fromList(it)
+          PlaytimeRewardActionMultiplier.fromList(it)
         }
       }
       158.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          PlaytimeCashbackRewardEvent.fromList(it)
+          PlaytimeCashbackConfig.fromList(it)
         }
       }
       159.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ShelfOptionsMessage.fromList(it)
+          PlaytimeCashbackReward.fromList(it)
         }
       }
       160.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          PlaytimeCashbackRewardEvent.fromList(it)
+        }
+      }
+      161.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          ShelfOptionsMessage.fromList(it)
+        }
+      }
+      162.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
           ShelfStatusMessage.fromList(it)
         }
@@ -2189,28 +2330,36 @@ private open class PlaytimePigeonCodec : StandardMessageCodec() {
         stream.write(154)
         writeValue(stream, value.toList())
       }
-      is PlaytimeRewardActionMultiplier -> {
+      is PlaytimeBurningRewardConfig -> {
         stream.write(155)
         writeValue(stream, value.toList())
       }
-      is PlaytimeCashbackConfig -> {
+      is PlaytimeBurningRewardStep -> {
         stream.write(156)
         writeValue(stream, value.toList())
       }
-      is PlaytimeCashbackReward -> {
+      is PlaytimeRewardActionMultiplier -> {
         stream.write(157)
         writeValue(stream, value.toList())
       }
-      is PlaytimeCashbackRewardEvent -> {
+      is PlaytimeCashbackConfig -> {
         stream.write(158)
         writeValue(stream, value.toList())
       }
-      is ShelfOptionsMessage -> {
+      is PlaytimeCashbackReward -> {
         stream.write(159)
         writeValue(stream, value.toList())
       }
-      is ShelfStatusMessage -> {
+      is PlaytimeCashbackRewardEvent -> {
         stream.write(160)
+        writeValue(stream, value.toList())
+      }
+      is ShelfOptionsMessage -> {
+        stream.write(161)
+        writeValue(stream, value.toList())
+      }
+      is ShelfStatusMessage -> {
+        stream.write(162)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -2229,11 +2378,19 @@ val PlaytimePigeonMethodCodec = StandardMethodCodec(PlaytimePigeonCodec())
 interface Playtime {
   /**
    * Initialize the Playtime SDK with the given options.
+   *
+   * [options] The options used to initialize the SDK.
    * Supported on both Android and iOS.
    */
   fun initPlaytime(options: InitOptions, callback: (Result<Unit>) -> Unit)
   /**
    * Shows the Playtime catalog.
+   *
+   * Important: This method may be called before [initPlaytime]. It displays a loading screen while
+   * waiting for initialization and [executeImpressionEvent]. Call both methods within 15 seconds;
+   * otherwise, the SDK displays an error to the user.
+   *
+   * [catalogOptions] Options for the catalog request.
    * Supported on both Android and iOS.
    */
   fun showCatalog(catalogOptions: CatalogOptions?, callback: (Result<Unit>) -> Unit)
@@ -2262,6 +2419,8 @@ interface Playtime {
   fun removeEventListener(callback: (Result<Unit>) -> Unit)
   /**
    * Records that a catalog entry point became visible. This mandatory event is used for analytics to understand conversion rates from catalog visibility to catalog opens. Pass the placement for the entry point that is visible; use different placements when the app has multiple catalog entry points.
+   *
+   * [catalogPlacement] The placement for the visible catalog entry point. Use a different placement for each catalog entry point in the app.
    * Supported on both Android and iOS.
    */
   fun executeImpressionEvent(catalogPlacement: CatalogPlacement, callback: (Result<Unit>) -> Unit)

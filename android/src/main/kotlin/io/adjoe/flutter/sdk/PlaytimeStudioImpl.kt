@@ -39,7 +39,7 @@ internal object CampaignsUtil {
             appName = playtimeCampaign.appName,
             appDescription = playtimeCampaign.appDescription,
             appID = playtimeCampaign.appID,
-            appBundleID = null,
+            appBundleID = null, // iOS-only
             token = playtimeCampaign.token,
             installedAt = playtimeCampaign.installedAt,
             uninstalledAt = playtimeCampaign.uninstalledAt,
@@ -58,7 +58,8 @@ internal object CampaignsUtil {
             isCompleted = playtimeCampaign.isCompleted,
             status = mapPlaytimeCampaignStatus(playtimeCampaign.status),
             isCpa = playtimeCampaign.isCpa,
-            cpa = playtimeCampaign.cpa.toDouble()
+            cpa = playtimeCampaign.cpa.toDouble(),
+            isReattributed = playtimeCampaign.isReattributed
         )
     }
 
@@ -183,10 +184,42 @@ internal object CampaignsUtil {
                 originalCoins = it.originalCoins?.toLong(),
                 isTimed = it.isTimed,
                 isRewardedForPromotion = it.isRewardedForPromotion,
-                boosterExpiresAt = it.boosterExpiresAt
+                boosterExpiresAt = it.boosterExpiresAt,
+                noCoinsReason = it.noCoinsReason,
+                isBurningRewardEvent = it.isBurningRewardEvent,
+                burningRewardConfig = mapPlaytimeBurningRewardConfig(it.burningRewardConfig)
             ))
         }
         return rewardActions.toList()
+    }
+
+    private fun mapPlaytimeBurningRewardConfig(
+        playtimeBurningRewardConfig: io.adjoe.sdk.studio.PlaytimeBurningRewardConfig?
+    ): PlaytimeBurningRewardConfig? {
+        playtimeBurningRewardConfig?.let {
+            return PlaytimeBurningRewardConfig(
+                dropIntervalSeconds = it.dropIntervalSeconds.toLong(),
+                dropPercent = it.dropPercent.toLong(),
+                schedule = mapPlaytimeBurningRewardSteps(it.schedule)
+            )
+        }
+
+        return null
+    }
+
+    private fun mapPlaytimeBurningRewardSteps(
+        playtimeBurningRewardSteps: List<io.adjoe.sdk.studio.PlaytimeBurningRewardStep>
+    ): List<PlaytimeBurningRewardStep?> {
+        val steps: MutableList<PlaytimeBurningRewardStep> = mutableListOf()
+
+        playtimeBurningRewardSteps.forEach {
+            steps.add(PlaytimeBurningRewardStep(
+                startSeconds = it.startSeconds.toLong(),
+                coins = it.coins.toLong()
+            ))
+        }
+
+        return steps.toList()
     }
 
     private fun mapPlaytimePromotion(

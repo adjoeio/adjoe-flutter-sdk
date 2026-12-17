@@ -7,12 +7,12 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import io.adjoe.sdk.AppCategory
 import io.adjoe.sdk.PlaytimeException
-import io.adjoe.sdk.dropui.PlaytimeShelfBindListener
-import io.adjoe.sdk.dropui.PlaytimeShelfController
-import io.adjoe.sdk.dropui.PlaytimeShelfOptions
-import io.adjoe.sdk.dropui.PlaytimeShelfPlacement
-import io.adjoe.sdk.dropui.PlaytimeShelfStatus
-import io.adjoe.sdk.dropui.PlaytimeShelfView
+import io.adjoe.sdk.dropinui.PlaytimeShelfBindListener
+import io.adjoe.sdk.dropinui.PlaytimeShelfController
+import io.adjoe.sdk.dropinui.PlaytimeShelfOptions
+import io.adjoe.sdk.dropinui.PlaytimeShelfPlacement
+import io.adjoe.sdk.dropinui.PlaytimeShelfStatus
+import io.adjoe.sdk.dropinui.PlaytimeShelfView
 import io.flutter.plugin.common.BinaryMessenger
 
 internal class ShelfBridge(messenger: BinaryMessenger) : ShelfHostApi, LifecycleOwner {
