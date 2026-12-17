@@ -12,13 +12,13 @@ import io.adjoe.sdk.PlaytimeImpressionEventListener
 import io.adjoe.sdk.PlaytimeInitListener
 import io.adjoe.sdk.PlaytimeTeardownListener
 import io.adjoe.sdk.AppCategory as SdkAppCategory
-import io.adjoe.sdk.studio.CampaignOptions as SdkCampaignOptions
+import io.adjoe.sdk.CampaignOptions as SdkCampaignOptions
 import io.adjoe.sdk.CatalogPlacement as SdkCatalogPlacement
-import io.adjoe.sdk.studio.DisplayFormat as SdkDisplayFormat
-import io.adjoe.sdk.studio.StudioPlacement as SdkStudioPlacement
+import io.adjoe.sdk.DisplayFormat as SdkDisplayFormat
+import io.adjoe.sdk.StudioPlacement as SdkStudioPlacement
 import io.adjoe.sdk.CatalogOptions as SdkCatalogOptions
 import io.adjoe.sdk.InitOptions as SdkInitOptions
-import io.adjoe.sdk.studio.InstalledCampaignOptions as SdkInstalledCampaignOptions
+import io.adjoe.sdk.InstalledCampaignOptions as SdkInstalledCampaignOptions
 import java.text.SimpleDateFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -260,7 +260,7 @@ internal object OptionsUtil {
 }
 
 class PlaytimeImpl(
-    private val applicationContext: Context,
+    private val context: Context,
     private val resetShelves: () -> Unit = {},
 ) : Playtime {
     private var activity: Activity? = null
@@ -287,11 +287,7 @@ class PlaytimeImpl(
             }
         }
 
-        io.adjoe.sdk.Playtime.initPlaytime(
-            applicationContext,
-            OptionsUtil.mapInitOptions(options),
-            listener
-        )
+        io.adjoe.sdk.Playtime.initPlaytime(context, OptionsUtil.mapInitOptions(options), listener)
     }
 
     override fun showCatalog(
@@ -337,7 +333,7 @@ class PlaytimeImpl(
             }
         }
 
-        io.adjoe.sdk.Playtime.teardown(listener)
+        io.adjoe.sdk.Playtime.teardown(context, listener)
     }
 
     override fun addEventListener(

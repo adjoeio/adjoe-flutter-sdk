@@ -1058,7 +1058,6 @@ class PlaytimeCampaign {
     required this.isCpa,
     required this.cpa,
     required this.token,
-    this.isReattributed,
   });
 
   /// App name.
@@ -1132,15 +1131,10 @@ class PlaytimeCampaign {
   bool isCpa;
 
   /// CPA of the campaign.
-  ///
-  /// Deprecated: Always 0. Use isCpa to check whether the campaign is a CPA campaign.
   double cpa;
 
   /// The campaign token.
   String token;
-
-  /// Whether this campaign is for a game the user played before and can reinstall (a reinstall offer). Applies to both new offers and installed campaigns. It does not mean the reinstall has been attributed yet. null means it is not a reinstall offer.
-  bool? isReattributed;
 
   List<Object?> _toList() {
     return <Object?>[
@@ -1168,7 +1162,6 @@ class PlaytimeCampaign {
       isCpa,
       cpa,
       token,
-      isReattributed,
     ];
   }
 
@@ -1202,7 +1195,6 @@ class PlaytimeCampaign {
       isCpa: result[21]! as bool,
       cpa: result[22]! as double,
       token: result[23]! as String,
-      isReattributed: result[24] as bool?,
     );
   }
 
@@ -1215,7 +1207,7 @@ class PlaytimeCampaign {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(appName, other.appName) && _deepEquals(appDescription, other.appDescription) && _deepEquals(appID, other.appID) && _deepEquals(appBundleID, other.appBundleID) && _deepEquals(installedAt, other.installedAt) && _deepEquals(uninstalledAt, other.uninstalledAt) && _deepEquals(rewardingExpiresAfter, other.rewardingExpiresAfter) && _deepEquals(rewardingExpiresAt, other.rewardingExpiresAt) && _deepEquals(campaignExpiresAt, other.campaignExpiresAt) && _deepEquals(eventConfig, other.eventConfig) && _deepEquals(appCategory, other.appCategory) && _deepEquals(campaignType, other.campaignType) && _deepEquals(featuredPosition, other.featuredPosition) && _deepEquals(score, other.score) && _deepEquals(image, other.image) && _deepEquals(video, other.video) && _deepEquals(iconImage, other.iconImage) && _deepEquals(promotion, other.promotion) && _deepEquals(isCompleted, other.isCompleted) && _deepEquals(campaignUUID, other.campaignUUID) && _deepEquals(status, other.status) && _deepEquals(isCpa, other.isCpa) && _deepEquals(cpa, other.cpa) && _deepEquals(token, other.token) && _deepEquals(isReattributed, other.isReattributed);
+    return _deepEquals(appName, other.appName) && _deepEquals(appDescription, other.appDescription) && _deepEquals(appID, other.appID) && _deepEquals(appBundleID, other.appBundleID) && _deepEquals(installedAt, other.installedAt) && _deepEquals(uninstalledAt, other.uninstalledAt) && _deepEquals(rewardingExpiresAfter, other.rewardingExpiresAfter) && _deepEquals(rewardingExpiresAt, other.rewardingExpiresAt) && _deepEquals(campaignExpiresAt, other.campaignExpiresAt) && _deepEquals(eventConfig, other.eventConfig) && _deepEquals(appCategory, other.appCategory) && _deepEquals(campaignType, other.campaignType) && _deepEquals(featuredPosition, other.featuredPosition) && _deepEquals(score, other.score) && _deepEquals(image, other.image) && _deepEquals(video, other.video) && _deepEquals(iconImage, other.iconImage) && _deepEquals(promotion, other.promotion) && _deepEquals(isCompleted, other.isCompleted) && _deepEquals(campaignUUID, other.campaignUUID) && _deepEquals(status, other.status) && _deepEquals(isCpa, other.isCpa) && _deepEquals(cpa, other.cpa) && _deepEquals(token, other.token);
   }
 
   @override
@@ -1488,9 +1480,6 @@ class PlaytimeRewardAction {
     this.isTimed,
     this.isRewardedForPromotion,
     this.boosterExpiresAt,
-    this.noCoinsReason,
-    required this.isBurningRewardEvent,
-    this.burningRewardConfig,
   });
 
   /// Reward action name.
@@ -1524,8 +1513,7 @@ class PlaytimeRewardAction {
   /// Time window (in minutes) during which the Booster reward is applicable.
   int? timedCoinsDuration;
 
-  /// Amount of coins rewarded during the booster period. For a burning action, the amount
-  /// the current step of the schedule pays.
+  /// Amount of coins rewarded during the booster period.
   int? timedCoins;
 
   /// The amount of coins or rewards the user would receive if there was no promotion.
@@ -1539,19 +1527,6 @@ class PlaytimeRewardAction {
 
   /// Timestamp (ISO 8601) indicating when the booster reward expires.
   String? boosterExpiresAt;
-
-  /// The reason an action was completed without awarding coins, if provided. For example, the action may have been completed before the user reinstalled the game.
-  String? noCoinsReason;
-
-  /// Flag indicating that the timed coins of this action drop over time from install. Only
-  /// set for sequential actions; always false for bonus actions.
-  bool isBurningRewardEvent;
-
-  /// Drop schedule of a burning timed action, or null otherwise. Can be null even when
-  /// isBurningRewardEvent is true (for example, for a non-timed action). Use it with the
-  /// campaign installedAt to show the upcoming drops; timedCoins already holds the current
-  /// amount.
-  PlaytimeBurningRewardConfig? burningRewardConfig;
 
   List<Object?> _toList() {
     return <Object?>[
@@ -1570,9 +1545,6 @@ class PlaytimeRewardAction {
       isTimed,
       isRewardedForPromotion,
       boosterExpiresAt,
-      noCoinsReason,
-      isBurningRewardEvent,
-      burningRewardConfig,
     ];
   }
 
@@ -1597,9 +1569,6 @@ class PlaytimeRewardAction {
       isTimed: result[12] as bool?,
       isRewardedForPromotion: result[13] as bool?,
       boosterExpiresAt: result[14] as String?,
-      noCoinsReason: result[15] as String?,
-      isBurningRewardEvent: result[16]! as bool,
-      burningRewardConfig: result[17] as PlaytimeBurningRewardConfig?,
     );
   }
 
@@ -1612,112 +1581,7 @@ class PlaytimeRewardAction {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(name, other.name) && _deepEquals(taskDescription, other.taskDescription) && _deepEquals(level, other.level) && _deepEquals(taskType, other.taskType) && _deepEquals(playDuration, other.playDuration) && _deepEquals(amount, other.amount) && _deepEquals(rewardedAt, other.rewardedAt) && _deepEquals(rewardsCount, other.rewardsCount) && _deepEquals(completedRewards, other.completedRewards) && _deepEquals(timedCoinsDuration, other.timedCoinsDuration) && _deepEquals(timedCoins, other.timedCoins) && _deepEquals(originalCoins, other.originalCoins) && _deepEquals(isTimed, other.isTimed) && _deepEquals(isRewardedForPromotion, other.isRewardedForPromotion) && _deepEquals(boosterExpiresAt, other.boosterExpiresAt) && _deepEquals(noCoinsReason, other.noCoinsReason) && _deepEquals(isBurningRewardEvent, other.isBurningRewardEvent) && _deepEquals(burningRewardConfig, other.burningRewardConfig);
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
-}
-
-/// Drop schedule of a burning action: its timed coins drop by a fixed percentage at a fixed
-/// interval from install. The last step is what the action pays once the window ends.
-/// @basicnodoc
-class PlaytimeBurningRewardConfig {
-  PlaytimeBurningRewardConfig({
-    required this.dropIntervalSeconds,
-    required this.dropPercent,
-    required this.schedule,
-  });
-
-  /// Time between two drops, in seconds.
-  int dropIntervalSeconds;
-
-  /// Percentage of the remaining coins removed at each drop.
-  int dropPercent;
-
-  /// All steps from install, in order.
-  List<PlaytimeBurningRewardStep?> schedule;
-
-  List<Object?> _toList() {
-    return <Object?>[
-      dropIntervalSeconds,
-      dropPercent,
-      schedule,
-    ];
-  }
-
-  Object encode() {
-    return _toList();  }
-
-  static PlaytimeBurningRewardConfig decode(Object result) {
-    result as List<Object?>;
-    return PlaytimeBurningRewardConfig(
-      dropIntervalSeconds: result[0]! as int,
-      dropPercent: result[1]! as int,
-      schedule: (result[2]! as List<Object?>).cast<PlaytimeBurningRewardStep?>(),
-    );
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  bool operator ==(Object other) {
-    if (other is! PlaytimeBurningRewardConfig || other.runtimeType != runtimeType) {
-      return false;
-    }
-    if (identical(this, other)) {
-      return true;
-    }
-    return _deepEquals(dropIntervalSeconds, other.dropIntervalSeconds) && _deepEquals(dropPercent, other.dropPercent) && _deepEquals(schedule, other.schedule);
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
-}
-
-/// One step of a burning reward schedule.
-/// @basicnodoc
-class PlaytimeBurningRewardStep {
-  PlaytimeBurningRewardStep({
-    required this.startSeconds,
-    required this.coins,
-  });
-
-  /// Start of the step, in seconds after install.
-  int startSeconds;
-
-  /// Amount of coins the action pays during this step.
-  int coins;
-
-  List<Object?> _toList() {
-    return <Object?>[
-      startSeconds,
-      coins,
-    ];
-  }
-
-  Object encode() {
-    return _toList();  }
-
-  static PlaytimeBurningRewardStep decode(Object result) {
-    result as List<Object?>;
-    return PlaytimeBurningRewardStep(
-      startSeconds: result[0]! as int,
-      coins: result[1]! as int,
-    );
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  bool operator ==(Object other) {
-    if (other is! PlaytimeBurningRewardStep || other.runtimeType != runtimeType) {
-      return false;
-    }
-    if (identical(this, other)) {
-      return true;
-    }
-    return _deepEquals(startSeconds, other.startSeconds) && _deepEquals(coins, other.coins);
+    return _deepEquals(name, other.name) && _deepEquals(taskDescription, other.taskDescription) && _deepEquals(level, other.level) && _deepEquals(taskType, other.taskType) && _deepEquals(playDuration, other.playDuration) && _deepEquals(amount, other.amount) && _deepEquals(rewardedAt, other.rewardedAt) && _deepEquals(rewardsCount, other.rewardsCount) && _deepEquals(completedRewards, other.completedRewards) && _deepEquals(timedCoinsDuration, other.timedCoinsDuration) && _deepEquals(timedCoins, other.timedCoins) && _deepEquals(originalCoins, other.originalCoins) && _deepEquals(isTimed, other.isTimed) && _deepEquals(isRewardedForPromotion, other.isRewardedForPromotion) && _deepEquals(boosterExpiresAt, other.boosterExpiresAt);
   }
 
   @override
@@ -2178,29 +2042,23 @@ class _PigeonCodec extends StandardMessageCodec {
     }    else if (value is PlaytimeRewardAction) {
       buffer.putUint8(154);
       writeValue(buffer, value.encode());
-    }    else if (value is PlaytimeBurningRewardConfig) {
+    }    else if (value is PlaytimeRewardActionMultiplier) {
       buffer.putUint8(155);
       writeValue(buffer, value.encode());
-    }    else if (value is PlaytimeBurningRewardStep) {
+    }    else if (value is PlaytimeCashbackConfig) {
       buffer.putUint8(156);
       writeValue(buffer, value.encode());
-    }    else if (value is PlaytimeRewardActionMultiplier) {
+    }    else if (value is PlaytimeCashbackReward) {
       buffer.putUint8(157);
       writeValue(buffer, value.encode());
-    }    else if (value is PlaytimeCashbackConfig) {
+    }    else if (value is PlaytimeCashbackRewardEvent) {
       buffer.putUint8(158);
       writeValue(buffer, value.encode());
-    }    else if (value is PlaytimeCashbackReward) {
+    }    else if (value is ShelfOptionsMessage) {
       buffer.putUint8(159);
       writeValue(buffer, value.encode());
-    }    else if (value is PlaytimeCashbackRewardEvent) {
-      buffer.putUint8(160);
-      writeValue(buffer, value.encode());
-    }    else if (value is ShelfOptionsMessage) {
-      buffer.putUint8(161);
-      writeValue(buffer, value.encode());
     }    else if (value is ShelfStatusMessage) {
-      buffer.putUint8(162);
+      buffer.putUint8(160);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -2269,20 +2127,16 @@ class _PigeonCodec extends StandardMessageCodec {
       case 154:
         return PlaytimeRewardAction.decode(readValue(buffer)!);
       case 155:
-        return PlaytimeBurningRewardConfig.decode(readValue(buffer)!);
-      case 156:
-        return PlaytimeBurningRewardStep.decode(readValue(buffer)!);
-      case 157:
         return PlaytimeRewardActionMultiplier.decode(readValue(buffer)!);
-      case 158:
+      case 156:
         return PlaytimeCashbackConfig.decode(readValue(buffer)!);
-      case 159:
+      case 157:
         return PlaytimeCashbackReward.decode(readValue(buffer)!);
-      case 160:
+      case 158:
         return PlaytimeCashbackRewardEvent.decode(readValue(buffer)!);
-      case 161:
+      case 159:
         return ShelfOptionsMessage.decode(readValue(buffer)!);
-      case 162:
+      case 160:
         return ShelfStatusMessage.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -2307,8 +2161,6 @@ class Playtime {
   final String pigeonVar_messageChannelSuffix;
 
   /// Initialize the Playtime SDK with the given options.
-  ///
-  /// [options] The options used to initialize the SDK.
   /// Supported on both Android and iOS.
   Future<void> initPlaytime(InitOptions options) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.adjoe.Playtime.initPlaytime$pigeonVar_messageChannelSuffix';
@@ -2329,12 +2181,6 @@ class Playtime {
   }
 
   /// Shows the Playtime catalog.
-  ///
-  /// Important: This method may be called before [initPlaytime]. It displays a loading screen while
-  /// waiting for initialization and [executeImpressionEvent]. Call both methods within 15 seconds;
-  /// otherwise, the SDK displays an error to the user.
-  ///
-  /// [catalogOptions] Options for the catalog request.
   /// Supported on both Android and iOS.
   Future<void> showCatalog([CatalogOptions? catalogOptions]) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.adjoe.Playtime.showCatalog$pigeonVar_messageChannelSuffix';
@@ -2439,8 +2285,6 @@ class Playtime {
   }
 
   /// Records that a catalog entry point became visible. This mandatory event is used for analytics to understand conversion rates from catalog visibility to catalog opens. Pass the placement for the entry point that is visible; use different placements when the app has multiple catalog entry points.
-  ///
-  /// [catalogPlacement] The placement for the visible catalog entry point. Use a different placement for each catalog entry point in the app.
   /// Supported on both Android and iOS.
   Future<void> executeImpressionEvent(CatalogPlacement catalogPlacement) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.adjoe.Playtime.executeImpressionEvent$pigeonVar_messageChannelSuffix';
@@ -2604,7 +2448,7 @@ class PlaytimeStudio {
 
   /// Use this method to open chatbot.
   /// Supported on both Android and iOS.
-  Future<void> openChatbot([PlaytimeCampaign? campaign]) async {
+  Future<void> openChatbot(PlaytimeCampaign? campaign) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.adjoe.PlaytimeStudio.openChatbot$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,

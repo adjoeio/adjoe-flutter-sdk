@@ -1,5 +1,5 @@
 group = "io.adjoe.flutter.sdk"
-version = "5.2.0-beta.1"
+version = "5.1.3"
 
 buildscript {
     ext.kotlin_version = "2.1.0"
@@ -14,23 +14,12 @@ buildscript {
     }
 }
 
-// Bridge tests only (MOB-2454): -PplaytimeMockSdkVersion=<version> (or
-// ORG_GRADLE_PROJECT_playtimeMockSdkVersion) swaps the native SDK for the mock-backend
-// release build io.adjoe:adjoe-sdk-android-mock, whose backend host is the mock server
-// (http://10.0.2.2:8085/). Unset for every normal and release build.
-def playtimeMockSdkVersion = project.findProperty("playtimeMockSdkVersion")
-
 allprojects {
     repositories {
         google()
         mavenCentral()
         maven {
             url  "https://releases.adjoe.io/maven"
-        }
-        if (playtimeMockSdkVersion) {
-            maven {
-                url "https://pre-releases.adjoe.io/maven-snapshots"
-            }
         }
     }
 }
@@ -64,12 +53,7 @@ android {
     dependencies {
         testImplementation("org.jetbrains.kotlin:kotlin-test")
         testImplementation("org.mockito:mockito-core:5.0.0")
-        if (playtimeMockSdkVersion) {
-            logger.warn("adjoe: using MOCK backend native SDK io.adjoe:adjoe-sdk-android-mock:${playtimeMockSdkVersion}")
-            implementation "io.adjoe:adjoe-sdk-android-mock:${playtimeMockSdkVersion}"
-        } else {
-            implementation 'io.adjoe:adjoe-sdk-android:5.2.0-beta.1'
-        }
+        implementation 'io.adjoe:adjoe-sdk-android:5.1.7'
     }
 
     testOptions {

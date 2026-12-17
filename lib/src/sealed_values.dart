@@ -1,22 +1,8 @@
-/// Publisher-facing constants for the schema's sealed (string-valued) types.
-///
-/// Sealed types are modelled as plain objects carrying a [String] wire value,
-/// not as Dart enums, because:
-///
-/// 1. Some support a `custom()` factory that accepts an arbitrary publisher
-///    string — an enum cannot hold a value outside its fixed set of cases.
-/// 2. The wire format is a string (`%%@sealed.valueType String`), not an
-///    integer ordinal, so encoding as a Pigeon enum would silently change the
-///    serialisation contract.
-///
-/// Each class here extends the corresponding Pigeon-generated data class
-/// purely to host `static` constants and the `custom()` factory, because
-/// Pigeon does not allow static members inside a data class.
 library;
 
 import 'playtime.g.dart' as generated;
 
-/// Represents the placement where Studio campaigns will be shown.
+/// The placement where Studio campaigns will be shown.
 ///
 /// Use one of the predefined placements, or [custom] for a publisher-supplied value.
 class StudioPlacement extends generated.StudioPlacement {
@@ -90,7 +76,7 @@ class StudioPlacement extends generated.StudioPlacement {
   ];
 }
 
-/// Represents the placement where the catalog will be shown.
+/// The placement where the catalog will be shown.
 ///
 /// Use one of the predefined placements, or [custom] for a publisher-supplied value.
 class CatalogPlacement extends generated.CatalogPlacement {
@@ -166,7 +152,7 @@ class CatalogPlacement extends generated.CatalogPlacement {
   ];
 }
 
-/// Represents the display format for campaign rendering.
+/// The display format for campaign rendering.
 ///
 /// Use one of the predefined formats, or [custom] for a publisher-supplied value.
 class DisplayFormat extends generated.DisplayFormat {
@@ -220,7 +206,7 @@ class DisplayFormat extends generated.DisplayFormat {
   ];
 }
 
-/// Represents the app category for campaign targeting.
+/// The app category for campaign targeting.
 class AppCategory extends generated.AppCategory {
   AppCategory({required super.value});
 
